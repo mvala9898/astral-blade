@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>ASTRAL BLADE: Starstorm</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="game-shell">
+    <canvas id="gameCanvas" aria-label="Astral Blade Starstorm Game Canvas"></canvas>
+
+    <!-- In-Game HUD -->
+    <div id="hud" class="hud hidden">
+      <div class="hud-left">
+        <div class="hud-card score-card">
+          <div class="hud-label">SCORE</div>
+          <div id="scoreVal" class="hud-value">0</div>
+          <div class="hud-sub">BEST <span id="bestHudVal">0</span></div>
+        </div>
+        <div class="hud-card status-card">
+          <div class="meter-row">
+            <span class="meter-tag hull-tag">HULL</span>
+            <div id="hullPips" class="hull-pips"></div>
+          </div>
+          <div class="meter-row">
+            <span class="meter-tag dash-tag">DASH</span>
+            <div class="meter-bar"><div id="dashFill" class="meter-fill dash-fill"></div></div>
+          </div>
+          <div class="meter-row">
+            <span class="meter-tag emp-tag">NOVA</span>
+            <div class="meter-bar"><div id="empFill" class="meter-fill emp-fill"></div></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="hud-center">
+        <div class="wave-badge">
+          <span class="wave-label">SECTOR</span>
+          <span id="waveVal" class="wave-num">1</span>
+        </div>
+        <div id="comboBadge" class="combo-badge hidden">
+          <span id="comboVal">x2</span>
+          <div class="combo-bar"><div id="comboFill" class="combo-fill"></div></div>
+        </div>
+        <div id="bossHud" class="boss-hud hidden">
+          <div class="boss-name">SOLAR LEVIATHAN</div>
+          <div class="boss-bar"><div id="bossFill" class="boss-fill"></div></div>
+        </div>
+      </div>
+
+      <div class="hud-right">
+        <button id="muteBtn" class="icon-btn" title="Toggle Audio (M)" aria-label="Toggle Audio">🔊</button>
+        <button id="pauseBtn" class="icon-btn" title="Pause (P)" aria-label="Pause Game">⏸</button>
+      </div>
+
+      <!-- Touch / Quick Action Pills -->
+      <div class="action-bar">
+        <button id="dashBtn" class="action-pill dash-pill" title="Solar Dash (Shift)">
+          <span class="pill-key">SHIFT</span>
+          <span class="pill-name">DASH</span>
+        </button>
+        <button id="empBtn" class="action-pill emp-pill" title="Starstorm Nova (E)">
+          <span class="pill-key">E</span>
+          <span class="pill-name">NOVA</span>
+        </button>
+      </div>
+
+      <div id="powerupStrip" class="powerup-strip"></div>
+    </div>
+
+    <!-- Banner Announcement -->
+    <div id="banner" class="banner hidden">
+      <div id="bannerSub" class="banner-sub">INCOMING</div>
+      <div id="bannerTitle" class="banner-title">SECTOR 1</div>
+    </div>
+
+    <!-- Title Screen Overlay -->
+    <div id="titleOverlay" class="overlay title-overlay">
+      <div class="title-layout">
+        <div class="title-content">
+          <div class="eyebrow">ARCADE SPACE ACTION</div>
+          <h1 class="game-title">
+            <span class="title-main">ASTRAL BLADE</span>
+            <span class="title-sub">STARSTORM</span>
+          </h1>
+          <p class="tagline">Dash through plasma fire, shatter crystal fleets, and survive the Solar Leviathan.</p>
+
+          <div class="btn-row">
+            <button id="playBtn" class="btn btn-primary">LAUNCH MISSION</button>
+            <button id="posterBtn" class="btn btn-secondary">VIEW POSTER</button>
+          </div>
+
+          <div class="best-strip">
+            <span>HIGH SCORE</span>
+            <strong id="bestTitleVal">0</strong>
+          </div>
+
+          <div class="controls-grid">
+            <div class="ctrl-item"><kbd>WASD</kbd> / <kbd>Mouse</kbd><span>Pilot</span></div>
+            <div class="ctrl-item"><kbd>SHIFT</kbd> / <kbd>RMB</kbd><span>Solar Dash</span></div>
+            <div class="ctrl-item"><kbd>E</kbd> / <kbd>Q</kbd><span>Nova EMP</span></div>
+            <div class="ctrl-item"><kbd>P</kbd> / <kbd>ESC</kbd><span>Pause</span></div>
+          </div>
+        </div>
+
+        <button id="posterThumbCard" class="poster-card" aria-label="Open full poster">
+          <img src="poster.jpg" alt="Astral Blade Starstorm Official Poster" />
+          <div class="poster-shine"></div>
+          <div class="poster-caption">OFFICIAL KEY ART</div>
+        </button>
+      </div>
+    </div>
+
+    <!-- Pause Overlay -->
+    <div id="pauseOverlay" class="overlay hidden">
+      <div class="modal-card">
+        <div class="eyebrow">MISSION PAUSED</div>
+        <h2 class="modal-title">STANDBY</h2>
+        <div class="btn-col">
+          <button id="resumeBtn" class="btn btn-primary">RESUME</button>
+          <button id="restartPauseBtn" class="btn btn-secondary">RESTART</button>
+          <button id="menuPauseBtn" class="btn btn-ghost">MAIN MENU</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Game Over Overlay -->
+    <div id="gameOverOverlay" class="overlay hidden">
+      <div class="modal-card gameover-card">
+        <div class="eyebrow danger">SIGNAL LOST</div>
+        <h2 class="modal-title">SHIP DESTROYED</h2>
+        <div id="newRecordBadge" class="record-badge hidden">NEW HIGH SCORE!</div>
+
+        <div class="stats-grid">
+          <div class="stat-box">
+            <div class="stat-label">SCORE</div>
+            <div id="finalScoreVal" class="stat-value">0</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">BEST</div>
+            <div id="finalBestVal" class="stat-value">0</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">SECTOR</div>
+            <div id="finalWaveVal" class="stat-value">1</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">MAX COMBO</div>
+            <div id="finalComboVal" class="stat-value">x1</div>
+          </div>
+        </div>
+
+        <div class="btn-col">
+          <button id="retryBtn" class="btn btn-primary">PLAY AGAIN</button>
+          <button id="menuOverBtn" class="btn btn-secondary">MAIN MENU</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Poster Lightbox -->
+    <div id="posterModal" class="overlay poster-modal hidden">
+      <div class="poster-lightbox">
+        <img src="poster.jpg" alt="Astral Blade Starstorm Poster Full View" />
+        <div class="poster-actions">
+          <a href="poster.jpg" download="astral-blade-starstorm-poster.jpg" class="btn btn-primary">DOWNLOAD POSTER</a>
+          <button id="closePosterBtn" class="btn btn-secondary">CLOSE</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="game.js"></script>
+</body>
+</html>
